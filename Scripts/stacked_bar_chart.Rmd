@@ -1,0 +1,13 @@
+```{r}
+library(ggplot2)
+
+stoppage <- read.table("specific_tissue_stop_codon_usage.txt", header=T, sep="\t",)
+
+#print(colnames(stoppage))
+
+#codons <- c(colnames(stoppage))
+
+
+ggplot(stoppage,aes(fill=codons, y=freq, x=Tissues, fill = subgroup, label = freq)) + geom_bar(position='stack', stat='identity') + geom_bar(stat = "identity") +
+  geom_text(size = 2, position = position_stack(vjust = 0.5))
+```

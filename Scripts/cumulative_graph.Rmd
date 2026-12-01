@@ -1,0 +1,52 @@
+```{R}
+cumulative <- read.table("brain_tpm_stop_codon_info.txt", header=T, sep="\t",)
+
+cumulative_org <- cumulative[order(cumulative$TPM),]
+
+calculated_cumulative <- as.data.frame(matrix(nrow = length(cumulative_org$Transcripts),ncol = length(cumulative_org[1,])))
+
+tga_count <- 0
+tag_count <- 0
+taa_count <- 0
+
+for(i in 1:length(cumulative_org[,1])){
+  calculated_cumulative[i,1] <- cumulative_org[i,1]
+  calculated_cumulative[i,2] <- cumulative_org[i,2]
+  if(cumulative_org[i,3] == 1){
+    tga_count <- tga_count + 1
+    calculated_cumulative[i,3] <- tga_count/sum(cumulative_org[,3])
+    calculated_cumulative[i,4] <- taa_count/sum(cumulative_org[,4])
+    calculated_cumulative[i,5] <- tag_count/sum(cumulative_org[,5])
+  }
+  else if(cumulative_org[i,4] == 1){
+    taa_count <- taa_count + 1
+    calculated_cumulative[i,3] <- tga_count/sum(cumulative_org[,3])
+    calculated_cumulative[i,4] <- taa_count/sum(cumulative_org[,4])
+    calculated_cumulative[i,5] <- tag_count/sum(cumulative_org[,5])
+  }
+  else if(cumulative_org[i,5] == 1){
+    tag_count <- tag_count + 1
+    calculated_cumulative[i,3] <- tga_count/sum(cumulative_org[,3])
+    calculated_cumulative[i,4] <- taa_count/sum(cumulative_org[,4])
+    calculated_cumulative[i,5] <- tag_count/sum(cumulative_org[,5])
+  }
+}
+
+plot(calculated_cumulative[,2],calculated_cumulative$V5,
+     #xlim=c(0,3706.86),
+     main="Brain Specific Cumulative Plot",
+     xlab = 'log(TPM+1)',
+     ylab = 'stop codon/total stop codon',
+     col='purple')
+#points(calculated_cumulative[,2],calculated_cumulative[,5],
+      #col='red')
+#points(log(calculated_cumulative[,2]+1),calculated_cumulative[,4],
+      #col='green')
+
+legend('bottomright', 
+       legend=c("TGA","TAG","TAA"),  # text in the legend
+       col=c("purple","red","green"),  # point colors
+       pch=15)
+
+#plot(log(cumulative_org$TPM + 1), cumsum(cumulative_org$TGA/sum(cumulative_org$TGA)))
+```
